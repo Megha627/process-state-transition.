@@ -1,0 +1,295 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Process State Transition Simulator | OSPP</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="header">
+        <div>
+            <h1>Process State Transition Simulator</h1>
+            <p>Operating Systems Principles and Programming</p>
+        </div>
+        <span class="header-tag">OSPP PROJECT</span>
+    </header>
+
+    <main class="container">
+
+        <!-- Introduction -->
+        <section class="welcome card">
+            <div>
+                <span class="eyebrow">INTERACTIVE LEARNING TOOL</span>
+                <h2>Understand Process Management</h2>
+                <p>
+                    Explore how a process moves through different states
+                    during its execution in an operating system.
+                </p>
+            </div>
+            <div class="welcome-icon">⚙️</div>
+        </section>
+
+        <!-- Statistics -->
+        <section class="stats">
+            <div class="stat-card">
+                <span>Total Processes</span>
+                <h2 id="totalProcesses">0</h2>
+            </div>
+            <div class="stat-card">
+                <span>Ready</span>
+                <h2 id="readyCount">0</h2>
+            </div>
+            <div class="stat-card">
+                <span>Running</span>
+                <h2 id="runningCount">0</h2>
+            </div>
+            <div class="stat-card">
+                <span>Waiting</span>
+                <h2 id="waitingCount">0</h2>
+            </div>
+            <div class="stat-card">
+                <span>Terminated</span>
+                <h2 id="terminatedCount">0</h2>
+            </div>
+        </section>
+
+        <!-- Process creation -->
+        <section class="card">
+            <div class="section-heading">
+                <div>
+                    <h2>1. Process Management</h2>
+                    <p>Create and select processes for simulation.</p>
+                </div>
+            </div>
+
+            <div class="process-form">
+                <input
+                    type="text"
+                    id="processName"
+                    placeholder="Enter process name (e.g. P1)"
+                    maxlength="12"
+                >
+                <button id="addProcessBtn" class="primary-btn">
+                    + Add Process
+                </button>
+            </div>
+
+            <div id="processList" class="process-list">
+                <p class="empty-message">No processes created yet.</p>
+            </div>
+        </section>
+
+        <!-- State diagram -->
+        <section class="card">
+            <div class="section-heading">
+                <div>
+                    <h2>2. Process State Diagram</h2>
+                    <p>Select a process to see its current state.</p>
+                </div>
+            </div>
+
+            <div class="diagram">
+
+                <div class="state-box new-state" id="state-NEW">
+                    <span class="state-icon">＋</span>
+                    <h3>NEW</h3>
+                    <p>Process Created</p>
+                    <span class="state-processes" id="count-NEW">0</span>
+                </div>
+
+                <div class="arrow arrow-new">→</div>
+
+                <div class="state-box ready-state" id="state-READY">
+                    <span class="state-icon">◷</span>
+                    <h3>READY</h3>
+                    <p>Waiting for CPU</p>
+                    <span class="state-processes" id="count-READY">0</span>
+                </div>
+
+                <div class="arrow arrow-ready">→</div>
+
+                <div class="state-box running-state" id="state-RUNNING">
+                    <span class="state-icon">▶</span>
+                    <h3>RUNNING</h3>
+                    <p>Using CPU</p>
+                    <span class="state-processes" id="count-RUNNING">0</span>
+                </div>
+
+                <div class="arrow arrow-exit">→</div>
+
+                <div class="state-box terminated-state" id="state-TERMINATED">
+                    <span class="state-icon">✓</span>
+                    <h3>TERMINATED</h3>
+                    <p>Execution Completed</p>
+                    <span class="state-processes" id="count-TERMINATED">0</span>
+                </div>
+
+            </div>
+
+            <div class="waiting-path">
+                <div class="state-box waiting-state" id="state-WAITING">
+                    <span class="state-icon">⌛</span>
+                    <h3>WAITING</h3>
+                    <p>Waiting for I/O</p>
+                    <span class="state-processes" id="count-WAITING">0</span>
+                </div>
+
+                <div class="waiting-info">
+                    <p>RUNNING → WAITING</p>
+                    <span>I/O Request</span>
+                    <p>WAITING → READY</p>
+                    <span>I/O Completion</span>
+                    <p>RUNNING → READY</p>
+                    <span>Interrupt / Time Slice Expired</span>
+                </div>
+            </div>
+
+            <div class="legend">
+                <span><i class="dot new-dot"></i> New</span>
+                <span><i class="dot ready-dot"></i> Ready</span>
+                <span><i class="dot running-dot"></i> Running</span>
+                <span><i class="dot waiting-dot"></i> Waiting</span>
+                <span><i class="dot terminated-dot"></i> Terminated</span>
+            </div>
+        </section>
+
+        <!-- Simulation controls -->
+        <section class="card">
+            <div class="section-heading">
+                <div>
+                    <h2>3. Simulation Controls</h2>
+                    <p>Choose an action to change the selected process state.</p>
+                </div>
+            </div>
+
+            <div class="selected-process">
+                Selected Process:
+                <strong id="selectedProcess">None</strong>
+                <span id="currentState">No process selected</span>
+            </div>
+
+            <div class="control-buttons">
+                <button id="admitBtn" class="action-btn" disabled>
+                    Admit
+                </button>
+                <button id="dispatchBtn" class="action-btn" disabled>
+                    Dispatch
+                </button>
+                <button id="interruptBtn" class="action-btn" disabled>
+                    Interrupt
+                </button>
+                <button id="ioRequestBtn" class="action-btn" disabled>
+                    I/O Request
+                </button>
+                <button id="ioCompleteBtn" class="action-btn" disabled>
+                    I/O Complete
+                </button>
+                <button id="exitBtn" class="action-btn danger-btn" disabled>
+                    Exit
+                </button>
+            </div>
+
+            <div class="simulation-buttons">
+                <button id="autoBtn" class="primary-btn">
+                    ▶ Auto Play
+                </button>
+                <button id="pauseBtn" class="secondary-btn" disabled>
+                    ❚❚ Pause
+                </button>
+                <button id="resetBtn" class="reset-btn">
+                    ↻ Reset
+                </button>
+            </div>
+
+            <p id="simulationStatus" class="simulation-status">
+                Create a process to begin the simulation.
+            </p>
+        </section>
+
+        <!-- Explanation -->
+        <section class="card explanation-card">
+            <h2>4. Transition Explanation</h2>
+            <div id="explanation">
+                <p>
+                    Select a process and perform a transition.
+                    The explanation will appear here.
+                </p>
+            </div>
+        </section>
+
+        <!-- History -->
+        <section class="card">
+            <div class="section-heading">
+                <div>
+                    <h2>5. Transition History</h2>
+                    <p>Track all the transitions performed during simulation.</p>
+                </div>
+                <button id="clearHistoryBtn" class="small-btn">
+                    Clear History
+                </button>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Step</th>
+                            <th>Process</th>
+                            <th>Previous State</th>
+                            <th>New State</th>
+                            <th>Reason</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTable">
+                        <tr>
+                            <td colspan="5" class="empty-message">
+                                No transitions recorded yet.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Theory -->
+        <section class="card theory-card">
+            <h2>6. About Process States</h2>
+
+            <div class="theory-grid">
+                <div>
+                    <h3>NEW</h3>
+                    <p>A process is being created by the operating system.</p>
+                </div>
+                <div>
+                    <h3>READY</h3>
+                    <p>The process is ready to execute and waiting for CPU allocation.</p>
+                </div>
+                <div>
+                    <h3>RUNNING</h3>
+                    <p>The process is currently being executed by the CPU.</p>
+                </div>
+                <div>
+                    <h3>WAITING</h3>
+                    <p>The process is waiting for an I/O operation or another event.</p>
+                </div>
+                <div>
+                    <h3>TERMINATED</h3>
+                    <p>The process has completed its execution.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Process State Transition Simulator | OSPP Mini Project</p>
+        <p>Designed for Operating Systems Learning</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
